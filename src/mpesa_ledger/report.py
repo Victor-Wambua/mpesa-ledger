@@ -81,8 +81,8 @@ ul.items .why{grid-column:2/-1;color:var(--muted);font-size:.85rem}
 .empty{color:var(--muted);font-style:italic;margin:0}
 .fees-bars{display:flex;align-items:flex-end;gap:12px;height:96px;margin:8px 0 4px}
 .fees-bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:.75rem;color:var(--muted);gap:4px}
-.fees-bars i{display:block;width:100%;max-width:56px;background:var(--track);border-radius:6px 6px 2px 2px}
-.fees-bars .now i{background:var(--accent)}
+.fees-bars i{display:block;width:100%;max-width:56px;background:var(--c7);opacity:.5;border-radius:6px 6px 2px 2px}
+.fees-bars .now i{background:var(--accent);opacity:1}
 .quality{border-left:4px solid var(--accent)}
 .quality.attention{border-left-color:var(--c2)}
 .quality dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 12px}

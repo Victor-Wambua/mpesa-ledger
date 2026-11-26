@@ -1,0 +1,39 @@
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Build the sample report from synthetic data
+        run: |
+          uv sync --python 3.12
+          uv run mpesa-ledger demo --out demo-data
+          uv run mpesa-ledger --home demo-data/home import demo-data/messages.xml
+          uv run mpesa-ledger --home demo-data/home categorise
+          mkdir site
+          uv run mpesa-ledger --home demo-data/home report --month 2025-02 --synthetic --out site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

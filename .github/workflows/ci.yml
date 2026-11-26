@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install
+        run: uv sync --python 3.12
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Type check
+        run: uv run mypy
+      - name: Tests
+        run: uv run pytest --cov=mpesa_ledger --cov-report=term
+      - name: Demo end to end
+        run: |
+          uv run mpesa-ledger demo --out demo-data
+          uv run mpesa-ledger --home demo-data/home import demo-data/messages.xml
+          uv run mpesa-ledger --home demo-data/home categorise
+          uv run mpesa-ledger --home demo-data/home report --month 2025-02 --synthetic --out demo-data/report.html
