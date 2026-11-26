@@ -1,0 +1,133 @@
+# mpesa-ledger categorisation rules.
+#
+# These defaults are GENERIC patterns for common kinds of payee, not a list of real
+# businesses. They are a starting point: copy this file to your ledger home as
+# rules.yaml (`mpesa-ledger init` does that) and edit it to match the people and
+# businesses you actually pay.
+#
+# How rules work
+#   * Rules run from highest `priority` to lowest; ties keep file order.
+#   * Every field under `match` must match (AND). Text fields accept one pattern or a
+#     list (any of them). `contains` is a case-insensitive substring; `regex` is a
+#     case-insensitive regular expression; both look at the payee name, account
+#     reference, paybill number, phone and agent number.
+#   * The first matching rule that sets a `category` decides the category.
+#   * A rule with `stop: true` ends evaluation once it matches. Without `stop`, later
+#     rules can still add `tags` (but never replace a category already decided).
+#   * Categories use ":" for sub-categories, e.g. Utilities:Electricity. A budget on
+#     "Utilities" covers all of its children.
+
+rules:
+  # --- by message kind (lowest priority; name-based rules below win) ---------------
+  - name: Cash withdrawals
+    category: Cash
+    priority: 10
+    match: {kind: withdrawal}
+    stop: true
+  - name: Cash deposits
+    category: Cash
+    priority: 10
+    match: {kind: deposit}
+    stop: true
+  - name: Airtime
+    category: Communication:Airtime
+    priority: 10
+    match: {kind: airtime}
+    stop: true
+  - name: Fuliza
+    category: Fuliza
+    priority: 10
+    match: {kind: [fuliza_draw, fuliza_repay]}
+    stop: true
+  - name: Reversals
+    category: Reversals
+    priority: 10
+    match: {kind: reversal}
+    stop: true
+  - name: Balance statements
+    category: Admin:Balance check
+    priority: 10
+    match: {kind: balance}
+    stop: true
+  - name: Business receipts
+    category: Income:Sales
+    priority: 10
+    match: {kind: business_received}
+    stop: true
+
+  # --- by payee wording ----------------------------------------------------------------
+  - name: Electricity
+    category: Utilities:Electricity
+    priority: 50
+    match: {contains: [kplc, "kenya power", "prepaid token"]}
+    stop: true
+  - name: Water
+    category: Utilities:Water
+    priority: 50
+    match: {regex: "\\bwater\\b|sewer"}
+    stop: true
+  - name: Mobile and internet
+    category: Communication
+    priority: 50
+    match: {regex: "safaricom|airtel|telkom|\\bdata bundles?\\b|\\bfibre\\b|\\binternet\\b|\\bwifi\\b"}
+    stop: true
+  - name: School fees
+    category: Education
+    priority: 50
+    match: {regex: "school|academy|university|college|\\bfees?\\b|kindergarten|nursery"}
+    stop: true
+  - name: Fuel
+    category: Transport:Fuel
+    priority: 50
+    match: {regex: "petrol|\\bfuel\\b|filling station|\\benergy\\b|gas station"}
+    stop: true
+  - name: Ride and fares
+    category: Transport:Fares
+    priority: 50
+    match: {regex: "\\btaxi\\b|\\bcab\\b|matatu|\\bfare\\b|\\bbus\\b|\\buber\\b|\\bbolt\\b|boda"}
+    stop: true
+  - name: Supermarkets and groceries
+    category: Food:Groceries
+    priority: 50
+    match: {regex: "supermarket|hypermarket|minimart|\\bmart\\b|grocer|butchery|greengrocer|\\bmarket\\b"}
+    stop: true
+  - name: Eating out
+    category: Food:Eating out
+    priority: 50
+    match: {regex: "restaurant|cafe|coffee|kitchen|eatery|pizza|bakery|\\bgrill\\b|\\bbar\\b"}
+    stop: true
+  - name: Rent
+    category: Housing:Rent
+    priority: 50
+    match: {regex: "\\brent\\b|landlord|rentals?\\b|property|\\bestates?\\b|\\bapartments?\\b"}
+    stop: true
+  - name: Health
+    category: Health
+    priority: 50
+    match: {regex: "pharmacy|chemist|hospital|clinic|dental|medical|\\blab\\b"}
+    stop: true
+  - name: Insurance and statutory
+    category: Insurance
+    priority: 50
+    match: {regex: "insurance|assurance|\\bsha\\b|nhif|nssf"}
+    stop: true
+  - name: Savings groups
+    category: Savings:Chama
+    priority: 50
+    match: {regex: "chama|sacco|\\bsavings\\b|table banking|merry"}
+    stop: true
+  - name: TV and streaming
+    category: Entertainment
+    priority: 50
+    match: {regex: "\\btv\\b|netflix|showmax|streaming|cinema|\\bmovies?\\b"}
+    stop: true
+
+  # --- fallbacks by direction (never stop others from tagging; lowest priority) ----
+  - name: Money received from people
+    category: Income:Transfers
+    priority: 1
+    match: {kind: received}
+  - name: Sent to a person
+    category: Transfers:People
+    priority: 1
+    match: {kind: sent}

@@ -1,0 +1,15 @@
+# Monthly budgets in KES. A budget on a parent category ("Food") also covers its
+# children ("Food:Groceries", "Food:Eating out").
+warn_at: 0.8        # warn when this fraction of a budget is used
+
+monthly:
+  Food: 15000
+  Utilities: 6000
+  Transport: 5000
+  Communication: 2500
+  Entertainment: 2000
+
+# Optional per-month overrides.
+months:
+  "2025-03":
+    Food: 12000
