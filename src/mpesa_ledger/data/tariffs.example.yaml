@@ -1,0 +1,17 @@
+# ILLUSTRATIVE EXAMPLE ONLY - these are NOT the real M-Pesa tariffs.
+#
+# mpesa-ledger deliberately ships no tariff table it cannot verify. The "could have saved"
+# estimate is computed from the bands you put here, so copy this file to your ledger home
+# as tariffs.yaml and replace the numbers with the current published charges for your
+# account. Without a tariffs.yaml the batching estimate is simply not shown.
+#
+# Each band: send amounts up to and including `up_to` KES cost `cost` KES.
+send_to_person:
+  - {up_to: 100, cost: 0}
+  - {up_to: 500, cost: 6}
+  - {up_to: 1000, cost: 11}
+  - {up_to: 2500, cost: 20}
+  - {up_to: 5000, cost: 35}
+  - {up_to: 10000, cost: 55}
+  - {up_to: 25000, cost: 85}
+  - {up_to: 70000, cost: 110}
