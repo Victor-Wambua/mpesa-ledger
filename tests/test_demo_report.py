@@ -137,7 +137,22 @@ def test_report_has_every_section(report_html: str) -> None:
     for needle in ["March 2025", "Where the money went", "Spending by day", "Top payees", "Budgets",
                    "Fees", "Worth a second look", "Repeating payments", "Data quality", "Gaps found"]:  # fmt: skip
         assert needle in report_html, needle
-    assert "<circle" in report_html and "<rect" in report_html
+    assert "<table" in report_html and "<rect" in report_html
+
+
+def test_report_puts_findings_before_the_charts(report_html: str) -> None:
+    order = [report_html.index(f'id="{i}"') for i in ("flags", "dq", "cat", "day", "payees")]
+    assert order == sorted(order)
+    assert "the tool does not guess what" in report_html
+
+
+def test_report_structure_and_no_pill_badges(report_html: str) -> None:
+    assert report_html.count("<h1") == 1 and "<main" in report_html and "<footer" in report_html
+    assert 'href="#main"' in report_html and "prefers-reduced-motion" in report_html
+    assert "border-radius:999px" not in report_html and "border-radius:99px" not in report_html
+    # secondary text never goes below 12px
+    sizes = [float(m) for m in re.findall(r"font-size:\.?(\d*\.?\d+)rem", report_html)]
+    assert sizes and min(sizes) >= 0.75
 
 
 def test_report_escapes_untrusted_text() -> None:
