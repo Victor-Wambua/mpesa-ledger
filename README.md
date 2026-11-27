@@ -50,8 +50,8 @@ total you build from it, and the data is about as private as data gets.
   confidence score and a CSV export.
 - **Exports** CSV and balanced hledger or beancount journals. Missing messages appear in
   the journal as an explicit "Unaccounted" entry rather than being hidden.
-- **One-file HTML report**: inline CSS and SVG, no scripts or fonts, dark-mode aware,
-  print-friendly.
+- **One-file HTML report**: inline CSS and SVG, no scripts, fonts or images, dark-mode aware,
+  print-friendly. Findings (flags, balance gaps) come first, then tables for the numbers.
 
 | Report, dark mode | Report, phone width |
 | --- | --- |
@@ -60,6 +60,17 @@ total you build from it, and the data is about as private as data gets.
 ![Import, categorise and integrity check in the terminal](docs/screenshots/terminal-check.png)
 
 ![Invoice reconciliation and budgets in the terminal](docs/screenshots/terminal-reconcile.png)
+
+### Report design notes
+
+- Findings first: "Worth a second look" and "Data quality" sit directly under the summary.
+- Ruled sections and real tables (right-aligned tabular figures) instead of boxed cards; every
+  chart has a table or caption with the same numbers, and the daily chart a day-by-day table.
+- Plain text labels instead of coloured badges; over-budget, In/Out and gap labels are words,
+  so nothing depends on colour. One accent colour for findings.
+- Secondary text is at least 12px, body text 16px; layout holds at 320px width and 200% zoom.
+- Skip link, one `h1`, landmarks, light and dark themes, and a print stylesheet (black on white,
+  rows and sections kept together). Not tested with a screen reader.
 
 ## Quick start
 
@@ -141,7 +152,7 @@ uv run ruff check . && uv run ruff format --check .
 uv run mypy                    # strict
 ```
 
-**235 tests, all passing; 97% line coverage** (measured with `pytest-cov`, see CI). Covered:
+**237 tests, all passing; 97% line coverage** (measured with `pytest-cov`, see CI). Covered:
 every message format (positive), garbage and negative inputs, amount and date edge cases
 (separators, `KES` vs `Ksh`, timezone-less datetimes), XML entity-bomb rejection, balance
 continuity and gap detection (including same-minute Fuliza ordering), categoriser
@@ -170,7 +181,7 @@ src/mpesa_ledger/
   demo.py         synthetic message generator
   cli.py          mpesa-ledger command
   data/           default rules, example budgets and tariffs
-tests/            235 tests
+tests/            237 tests
 docs/             FORMATS.md, CASE-STUDY.md, screenshots/
 ```
 
